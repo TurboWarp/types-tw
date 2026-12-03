@@ -383,6 +383,12 @@ declare namespace Scratch {
   }
 
   interface Info {
+    // TW
+    /**
+     * Defaults to true. Set to false to declare no external communication is possible.
+     */
+    externalCommunication?: boolean;
+
     id: string;
 
     /**
