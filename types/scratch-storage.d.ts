@@ -77,6 +77,9 @@ declare namespace ScratchStorage {
 }
 
 declare class ScratchStorage {
+  // TW
+  md5(data: ArrayBuffer | ArrayBufferView | string | number[]): string;
+
   get Asset(): typeof ScratchStorage.Asset;
   get AssetType(): typeof ScratchStorage.AssetType;
   get DataFormat(): typeof ScratchStorage.DataFormat;

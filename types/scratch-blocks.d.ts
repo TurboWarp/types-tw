@@ -71,6 +71,9 @@ declare namespace ScratchBlocks {
   }
 
   class Workspace {
+    // TW
+    procedureReturnsWillChange(): void;
+
     id: string;
     options: WorkspaceOptions;
     RTL: boolean;

@@ -70,3 +70,21 @@ promptResult as Promise<string>;
 promptResult as Promise<null>;
 promptResult as string;
 promptResult as null;
+
+vm.runtime.storage.md5('abc') as string;
+vm.runtime.storage.md5(new Uint8Array([1, 2, 3])) as string;
+vm.runtime.storage.md5(new ArrayBuffer(10)) as string;
+
+vm.securityManager.getSandboxMode = () => 'iframe';
+// @ts-expect-error
+vm.securityManager.getSandboxMode = () => 'worker';
+
+vm.addAddonBlock({
+  procedureCode: 'test %s',
+  arguments: ['a'],
+  argumentDefaults: ['b'],
+  callback: () => {}
+});
+
+sprite.getCostumeIndexByName('costume1') as number;
+target._drawable?.setPosition(10, 10);

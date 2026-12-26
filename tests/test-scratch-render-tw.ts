@@ -43,3 +43,6 @@ textSkin.setStyle({
     fontSize: 50,
     lineHeight: 40
 });
+
+renderer.on('ContextLost', () => {});
+renderer.setCustomFonts({}).then(() => {});

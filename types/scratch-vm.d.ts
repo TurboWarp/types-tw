@@ -51,6 +51,7 @@ declare namespace VM {
     procedureCode: string;
     callback(args: Record<string, string | number | boolean>, util: BlockUtility): void | Promise<void>;
     arguments?: string[];
+    argumentDefaults?: string[];
     return?: 1 | 2;
     hidden?: boolean;
   }
@@ -59,7 +60,7 @@ declare namespace VM {
   }
   type Awaitable<T> = T | Promise<T>;
   interface SecurityManager {
-    getSandboxMode(url: string): Awaitable<'worker' | 'iframe' | 'unsandboxed'>;
+    getSandboxMode(url: string): Awaitable<'iframe' | 'unsandboxed'>;
     canLoadExtensionFromProject(url: string): Awaitable<boolean>;
     canFetch(url: string): Awaitable<boolean>;
     canOpenWindow(url: string): Awaitable<boolean>;
@@ -96,7 +97,7 @@ declare namespace VM {
     hasFont(family: string): boolean;
     changed(): void;
     addSystemFont(family: string, fallback: string): void;
-    addCustomFont(family: string, fallback: string, asset: ScratchStorage.Asset): void;
+    addCustomFont(family: string, fallback: string, asset: ScratchStorage.Asset): Promise<unknown>;
     getFonts(): Array<{
       system: boolean;
       name: string;
@@ -106,7 +107,7 @@ declare namespace VM {
     }>;
     deleteFont(index: number): void;
     clear(): void;
-    updateRenderer(): void;
+    updateRenderer(): Promise<unknown>;
     serializeJSON(): unknown;
     serializeAssets(): ScratchStorage.Asset[];
     deserialize(json: unknown, zip?: JSZip, keepExisting?: boolean): Promise<void>;
@@ -183,6 +184,11 @@ declare namespace VM {
   }
 
   interface Sprite {
+    // TW
+    costumeIndex_: Map<string, number> | null;
+    _buildCostumeIndex(): void;
+    getCostumeIndexByName(costumeName: string): number;
+
     runtime: Runtime;
     blocks: Blocks;
     name: string;
@@ -290,13 +296,6 @@ declare namespace VM {
 
   interface Blocks {
     // TW
-    /**
-     * Get the cached compilation result of a block.
-     * @returns Cached success or error, or null if there is no cached value.
-     */
-    getCachedCompileResult(blockId: string): {success: boolean; value: any} | null;
-    cacheCompileResult(blockId: string, value: unknown): void;
-    cacheCompileError(blockId: string, error: unknown): void;
     populateProcedureCache(): void;
 
     runtime: Runtime;
@@ -377,7 +376,6 @@ declare namespace VM {
   interface ListVariable extends BaseVariable {
     type: 'list';
     value: ScratchList;
-    _monitorUpToDate?: boolean;
   }
 
   interface BroadcastVariable extends BaseVariable {
@@ -641,6 +639,7 @@ declare namespace VM {
     } | null;
     onTargetVisualChange: ((target: RenderedTarget) => void) | null;
     emitVisualChange(): void;
+    _drawable: RenderWebGL.Drawable | null;
 
     sprite: Sprite;
 
@@ -979,15 +978,24 @@ declare namespace VM {
     STATUS_DONE = 4
   }
 
+  interface CompiledScript {
+    yields: boolean;
+    executableHat: boolean;
+    factory: Function;
+    procedures: Map<string, CompiledScript>;
+    perTargetCache: WeakMap<Target, Function>;
+    getFunction(target: Target): Function;
+  }
+
   interface Thread {
     // TW
     isCompiled: boolean;
+    getCompiledScript(): CompiledScript | null;
     tryCompile(): void;
     triedToCompile: boolean;
     generator: Generator | null;
     compiledFunction: (() => void) | null;
     getId(): string;
-    procedures: Record<string, unknown> | null;
     executableHat: boolean;
     timer: Timer | null;
     compatibilityStackFrame: Record<string, unknown> | null;

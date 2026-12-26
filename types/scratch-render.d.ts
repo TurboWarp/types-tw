@@ -254,7 +254,7 @@ declare namespace RenderWebGL {
     _drawPenTexture(texture: WebGLTexture): void;
     _drawTextureRegionId: DrawingRegion;
     _enterDrawTexture(): void;
-    _exitDrawTexture(): void;
+    _repeatLine(index: number): void;
 
     _renderer: RenderWebGL;
 
@@ -267,11 +267,9 @@ declare namespace RenderWebGL {
     _lineOnBufferDrawRegionId: DrawingRegion;
     _enterDrawLineOnBuffer(): void;
     _exitDrawLineOnBuffer(): void;
-    _drawLineOnBuffer(attributes: PenAttributes, x1: number, y1: number, x2: number, y2: number): void;
 
     _usePenBufferDrawRegionId: DrawingRegion;
     _enterUsePenBuffer(): void;
-    _exitUsePenBuffer(): void;
 
     _lineShader: Shader;
 
@@ -359,6 +357,11 @@ declare namespace RenderWebGL {
     interactive: boolean;
     _highQuality: boolean;
     setHighQuality(highQuality: boolean): void;
+    setPosition(x: number, y: number): void;
+    isProvablyUnfenced(x: number, y: number): boolean;
+    _fenceReach: number;
+    _calculateFenceReach(): number;
+    _updateSkinScale(): void;
 
     static color4fFromID(id: number): [number, number, number, number];
     static color3bToID(r: number, g: number, b: number): number;
@@ -463,6 +466,7 @@ declare namespace RenderWebGL {
     // TW
     UseHighQualityRenderChanged: [boolean];
     AllowPrivateSkinAccessChanged: [boolean];
+    ContextLost: [];
 
     NativeSizeChanged: {
       newSize: [number, number];
@@ -494,7 +498,7 @@ declare class RenderWebGL extends EventEmitter<RenderWebGL.ScratchRenderEventMap
   createTextWrapper(measurementProvider: RenderWebGL.CanvasMeasurementProvider): RenderWebGL.TextWrapper;
   customFonts: Record<string, string>;
   _customFontStyles: HTMLStyleElement | null;
-  setCustomFonts(customFonts: Record<string, string>): void;
+  setCustomFonts(customFonts: Record<string, string>): Promise<unknown>;
   addOverlay(element: HTMLElement, mode?: RenderWebGL.OverlayMode): RenderWebGL.Overlay;
   removeOverlay(element: HTMLElement): void;
   /**
@@ -541,6 +545,7 @@ declare class RenderWebGL extends EventEmitter<RenderWebGL.ScratchRenderEventMap
    */
   setMaxTextureDimension(newMax: number): void;
   _penSkinId: number | null;
+  _stampProjection: twgl.M4;
 
   static isSupported(canvas?: HTMLCanvasElement): boolean;
 
